@@ -398,6 +398,7 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
       </div>
       <div style="display:flex;gap:6px">
         <div class="sidebar-toggle" style="flex:1" onclick="toggleSidebar()"><span id="toggle-icon">›</span></div>
+        <div class="sidebar-toggle" style="flex:1" onclick="openPasswordPanel()" title="Passwort ändern">🔑</div>
         <div class="sidebar-toggle" style="flex:1" onclick="doSignOut()" title="Abmelden">⏻</div>
       </div>
     </div>
@@ -508,6 +509,8 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
     <div class="mobile-nav-item" data-app="gipslager" onclick="openApp('gipslager')"><span class="m-icon">📦</span><span class="m-label">Gips</span></div>
     <div class="mobile-nav-item" onclick="openReminderPanel()"><span class="m-icon">🔔</span><span class="m-label">Erinn.</span><div class="icon-badge" id="mobile-bell-badge" style="top:4px;right:14px"></div></div>
     <div class="mobile-nav-item hidden" id="mobile-nav-admin" onclick="openAdminPanel()"><span class="m-icon">🛡️</span><span class="m-label">Admin</span></div>
+    <div class="mobile-nav-item" onclick="openPasswordPanel()"><span class="m-icon">🔑</span><span class="m-label">Passwort</span></div>
+    <div class="mobile-nav-item" onclick="doSignOut()"><span class="m-icon">⏻</span><span class="m-label">Abmelden</span></div>
   </div>
 </nav>
 
@@ -550,6 +553,27 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
 </div>
 
 <!-- ═══════════ ADMIN PANEL ═══════════ -->
+<div class="panel-backdrop" id="password-backdrop" onclick="closePasswordPanel()"></div>
+<div class="side-panel glass" id="password-panel">
+  <div class="panel-header">
+    <div class="panel-header-icon" style="background:rgba(91,140,255,0.18)">🔑</div>
+    <div style="flex:1;min-width:0"><div class="panel-title">Passwort ändern</div><div class="panel-sub" id="pw-email" style="text-transform:none"></div></div>
+    <button class="panel-close" onclick="closePasswordPanel()" title="Schliessen">✕</button>
+  </div>
+  <div class="panel-body">
+    <form onsubmit="savePassword(); return false;" style="display:flex;flex-direction:column;gap:16px">
+      <input type="email" id="pw-user" autocomplete="username" style="display:none">
+      <div><label class="label" for="pw-old">Bisheriges Passwort</label><input type="password" id="pw-old" class="field" autocomplete="current-password"></div>
+      <div><label class="label" for="pw-new">Neues Passwort (mind. 12 Zeichen)</label><input type="password" id="pw-new" class="field" autocomplete="new-password"></div>
+      <div><label class="label" for="pw-new2">Neues Passwort wiederholen</label><input type="password" id="pw-new2" class="field" autocomplete="new-password"></div>
+      <label style="display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);cursor:pointer"><input type="checkbox" id="pw-show" onchange="togglePasswordView(this.checked)"> Passwörter anzeigen</label>
+      <div class="auth-error" id="pw-error" role="alert"></div>
+      <div id="pw-ok" role="status" style="display:none;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);color:#86efc5;font-size:12.5px;font-weight:600;line-height:1.5;padding:11px 14px;border-radius:10px">Passwort geändert. Alle anderen Geräte, die mit diesem Konto angemeldet sind, werden spätestens nach einer Stunde beim nächsten Öffnen abgemeldet. Dieses Gerät bleibt angemeldet.</div>
+      <button type="submit" class="btn btn-primary" id="pw-btn" style="padding:14px">Passwort speichern</button>
+    </form>
+  </div>
+</div>
+
 <div class="panel-backdrop" id="admin-backdrop" onclick="closeAdminPanel()"></div>
 <div class="side-panel glass" id="admin-panel">
   <div class="panel-header">
@@ -584,7 +608,7 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
 import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCOG-j-lOx76DAQOXJOFrS1oAYoD7xGVy4",
@@ -665,6 +689,50 @@ window.doSignOut = async () => {
   try { await signOut(auth); } catch(e) {}
 };
 
+// ══════════════ PASSWORT ÄNDERN ══════════════
+const pwEl = id => document.getElementById('pw-' + id);
+function pwError(msg) { pwEl('error').textContent = msg || ''; pwEl('error').classList.toggle('show', !!msg); }
+function pwClear() {
+  ['old','new','new2'].forEach(i => { pwEl(i).value = ''; });
+  pwEl('show').checked = false; window.togglePasswordView(false); pwError('');
+}
+window.togglePasswordView = (an) => ['old','new','new2'].forEach(i => { pwEl(i).type = an ? 'text' : 'password'; });
+window.openPasswordPanel = () => {
+  if (!auth.currentUser) return;
+  pwClear(); pwEl('ok').style.display = 'none';
+  pwEl('email').textContent = auth.currentUser.email; pwEl('user').value = auth.currentUser.email;
+  document.getElementById('password-panel').classList.add('open');
+  document.getElementById('password-backdrop').classList.add('show');
+};
+window.closePasswordPanel = () => {
+  pwClear();
+  document.getElementById('password-panel').classList.remove('open');
+  document.getElementById('password-backdrop').classList.remove('show');
+};
+window.savePassword = async () => {
+  const user = auth.currentUser, alt = pwEl('old').value, neu = pwEl('new').value;
+  pwError(''); pwEl('ok').style.display = 'none';
+  if (!user) return;
+  if (!alt) return pwError('Bitte das bisherige Passwort eingeben.');
+  if (neu.length < 12) return pwError('Das neue Passwort braucht mindestens 12 Zeichen.');
+  if (neu === alt) return pwError('Das neue Passwort muss anders sein als das bisherige.');
+  if (neu !== pwEl('new2').value) return pwError('Die beiden neuen Passwörter stimmen nicht überein.');
+  const btn = pwEl('btn'); btn.disabled = true; btn.textContent = 'Bitte warten...';
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, alt));
+    await updatePassword(user, neu);
+    pwClear(); pwEl('ok').style.display = 'block';
+  } catch (e) {
+    pwError({
+      'auth/invalid-credential': 'Das bisherige Passwort ist falsch.',
+      'auth/wrong-password': 'Das bisherige Passwort ist falsch.',
+      'auth/too-many-requests': 'Zu viele Versuche. Bitte kurz warten.',
+      'auth/network-request-failed': 'Keine Verbindung. Das Passwort wurde nicht geändert.',
+      'auth/weak-password': 'Das neue Passwort ist zu schwach.',
+    }[e.code] || ('Fehler: ' + e.message));
+  } finally { btn.disabled = false; btn.textContent = 'Passwort speichern'; }
+};
+
 // ══════════════ AUTH STATE ROUTING ══════════════
 function showOnly(id) {
   ['auth-screen','pending-screen','rejected-screen'].forEach(x => {
@@ -681,6 +749,7 @@ onAuthStateChanged(auth, async (user) => {
 
   if (!user) {
     currentUser = null; isAdmin = false;
+    window.closePasswordPanel(); window.closeAdminPanel();
     showOnly('auth-screen');
     return;
   }
