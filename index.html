@@ -343,10 +343,6 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
         <div class="nav-icon" style="background:rgba(251,113,133,0.14)">📐</div>
         <div class="nav-label"><div class="nav-label-title">Ausmesser Cloud</div><div class="nav-label-sub">PE Fabrikation</div></div>
       </div>
-      <div class="nav-item" data-app="pe-montage" data-tooltip="Montage Manager" onclick="openApp('pe-montage')">
-        <div class="nav-icon" style="background:rgba(52,211,153,0.14)">🔧</div>
-        <div class="nav-label"><div class="nav-label-title">Montage Manager</div><div class="nav-label-sub">Montage / FA</div></div>
-      </div>
       <div class="nav-item" data-app="pe-kalender" data-tooltip="Kalender Manager" onclick="openApp('pe-kalender')">
         <div class="nav-icon" style="background:rgba(91,140,255,0.14)">📅</div>
         <div class="nav-label"><div class="nav-label-title">Kalender Manager</div><div class="nav-label-sub">Tourendispo Live</div></div>
@@ -438,10 +434,6 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
             <div class="app-card-icon" style="background:linear-gradient(135deg,rgba(251,113,133,0.28),rgba(251,113,133,0.12))">📐</div>
             <div><div class="app-card-title">Ausmesser</div><div class="app-card-desc">Cloud</div></div>
           </div>
-          <div class="app-card glass" onclick="openApp('pe-montage')">
-            <div class="app-card-icon" style="background:linear-gradient(135deg,rgba(52,211,153,0.28),rgba(52,211,153,0.12))">🔧</div>
-            <div><div class="app-card-title">Montage</div><div class="app-card-desc">Manager</div></div>
-          </div>
           <div class="app-card glass" onclick="openApp('pe-kalender')">
             <div class="app-card-icon" style="background:linear-gradient(135deg,rgba(91,140,255,0.28),rgba(91,140,255,0.12))">📅</div>
             <div><div class="app-card-title">Kalender</div><div class="app-card-desc">Touren Live</div></div>
@@ -472,7 +464,7 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
           </div>
         </div>
         <div class="stats-row glass-card">
-          <div class="stat"><div class="stat-val">9</div><div class="stat-lbl">Apps</div></div>
+          <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Apps</div></div>
           <div class="stat-sep"></div>
           <div class="stat"><div class="stat-val" id="stat-users">—</div><div class="stat-lbl">Nutzer</div></div>
           <div class="stat-sep"></div>
@@ -499,7 +491,6 @@ nav.nav-list{display:flex;flex-direction:column;gap:3px;width:100%;flex:1;min-wi
   <div class="mobile-nav-inner">
     <div class="mobile-nav-item active" data-app="home" onclick="openApp('home')"><span class="m-icon">🏠</span><span class="m-label">Home</span></div>
     <div class="mobile-nav-item" data-app="ausmesser" onclick="openApp('ausmesser')"><span class="m-icon">📐</span><span class="m-label">Ausmesser</span></div>
-    <div class="mobile-nav-item" data-app="pe-montage" onclick="openApp('pe-montage')"><span class="m-icon">🔧</span><span class="m-label">Montage</span></div>
     <div class="mobile-nav-item" data-app="pe-kalender" onclick="openApp('pe-kalender')"><span class="m-icon">📅</span><span class="m-label">Kalender</span></div>
     <div class="mobile-nav-item" data-app="stunden" onclick="openApp('stunden')"><span class="m-icon">⏱️</span><span class="m-label">M-Dispo</span></div>
     <div class="mobile-nav-item" data-app="dispo" onclick="openApp('dispo')"><span class="m-icon">🚛</span><span class="m-label">Excel</span></div>
@@ -857,7 +848,6 @@ window.closeAdminPanel = () => { document.getElementById('admin-panel').classLis
 const APPS = {
   'pe-fabrikation': { label:'PE-Fabrikation',       sub:'Workflow Engine',      icon:'🏭', iconBg:'rgba(251,191,36,0.14)',  url:'https://ajdinslijepcevic1-hue.github.io/-PE-/' },
   'ausmesser':      { label:'Ausmesser Cloud',      sub:'PE Fabrikation GIS',   icon:'📐', iconBg:'rgba(251,113,133,0.14)', url:'https://ajdinslijepcevic1-hue.github.io/PE-Fabrikation_Ausmass/' },
-  'pe-montage':     { label:'Montage Manager / FA', sub:'Montage Manager Pro',  icon:'🔧', iconBg:'rgba(52,211,153,0.14)',  url:'https://alarmpegza-a11y.github.io/PE-MONTAGE/' },
   'pe-kalender':    { label:'Kalender Manager',     sub:'Tourendispo Live',     icon:'📅', iconBg:'rgba(91,140,255,0.14)',  url:'https://alarmpegza-a11y.github.io/PE-KALENDER/' },
   'stunden':        { label:'Montage Dispo',        sub:'Zeiterfassung',        icon:'⏱️', iconBg:'rgba(139,92,246,0.14)', url:'https://alarmpegza-a11y.github.io/Stunden/' },
   'dispo':          { label:'Excel Dispo',          sub:'Tourendispo Pro',      icon:'🚛', iconBg:'rgba(251,191,36,0.14)', url:'https://ajdinslijepcevic1-hue.github.io/Ajdin-Dispo/' },
